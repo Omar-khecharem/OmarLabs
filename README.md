@@ -1,90 +1,189 @@
-# Agentic Personal Assistant — Guide de formation
+# Agentic Personal Assistant
 
-Objectif : lancer en ~15 min un assistant IA qui lit des PDF et répond aux questions.
-Le LLM utilisé est **Gemini** (`gemini-2.5-flash`).
+A full-stack agentic RAG (Retrieval-Augmented Generation) application that allows users to upload PDF documents and chat with them using an intelligent AI agent.
 
-## Ce que tu vas apprendre
+> 📘 Guide de formation pas à pas : [docs/FORMATION.md](docs/FORMATION.md)
 
-- **RAG** (Retrieval-Augmented Generation) : chercher dans tes documents avant de répondre.
-- **Agent** LangChain : l'IA décide seule quand chercher dans la base.
-- **Base vectorielle** Pinecone : stocke et retrouve les passages utiles.
+## 🚀 Features
 
-## Prérequis
+- **PDF Document Ingestion**: Upload and process PDF files into a vector database
+- **Agentic Chat**: Intelligent agent that decides when to search the knowledge base
+- **Conversation Memory**: Maintains context across multiple questions
+- **Modern UI**: ChatGPT-like interface with file upload capabilities
+- **Observability**: Integrated with LangSmith for monitoring and tracing
 
-- Node.js **18+** et npm
-- Une clé **Gemini** : https://aistudio.google.com/apikey
-- Un compte **Pinecone** : https://app.pinecone.io
+## 🏗️ Architecture
 
-## Étape 1 — Récupérer le projet
+### Backend (Node.js/Express)
+- **Server**: Express.js API server with CORS and file upload support
+- **Agent**: LangChain ReAct agent with Google Gemini (`gemini-2.5-flash`)
+- **Vector Database**: Pinecone for document storage and similarity search
+- **Embeddings**: Pinecone-hosted `llama-text-embed-v2` model
+- **Observability**: LangSmith for tracing and monitoring
 
-```bash
-git clone <url-du-projet>
-cd agentic-personal-assistant
-```
+### Frontend (React/Vite)
+- **UI Framework**: React with Vite for fast development
+- **Styling**: ChatGPT-inspired dark theme interface
+- **File Upload**: Drag-and-drop PDF upload with progress feedback
+- **Chat Interface**: Real-time messaging with typing indicators
 
-## Étape 2 — Installer les dépendances
+## 📋 Prerequisites
 
-```bash
-npm run install:all
-```
+- Node.js (v18 or higher)
+- npm or yarn
+- Pinecone account with index created
+- Google Gemini API key
+- LangSmith account (optional, for observability)
 
-> Installe le serveur + le client. En cas d'erreur de peer deps, utilise `--legacy-peer-deps`.
+## 🛠️ Setup
 
-## Étape 3 — Créer les clés
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd agentic-personal-assistant
+   ```
 
-1. **Gemini** : génère une clé API sur Google AI Studio.
-2. **Pinecone** : crée un index avec :
-   - **Dimension : 1024**
-   - **Modèle d'embedding : `llama-text-embed-v2`**
+2. **Install dependencies**
+   ```bash
+   npm run install:all
+   ```
 
-> La dimension doit correspondre au modèle d'embedding, sinon la recherche échoue.
+3. **Environment Configuration**
+   ```bash
+   cp .env.example .env
+   ```
 
-## Étape 4 — Configurer `.env`
+   Edit `.env` with your API keys:
+   ```env
+   # LLM
+   GOOGLE_API_KEY=your_google_gemini_api_key
+   
+   # Vector DB (Pinecone)
+   PINECONE_API_KEY=your_pinecone_api_key
+   PINECONE_INDEX=your_pinecone_index_name
+   
+   # LangSmith tracing
+   LANGSMITH_TRACING=true
+   LANGSMITH_ENDPOINT=https://api.smith.langchain.com
+   LANGSMITH_API_KEY=langsmith_key
+   LANGSMITH_PROJECT="Project name"
+   ```
 
-```bash
-copy server\.env.example server\.env
-```
+## 🚀 Running the Application
 
-Renseigne `server/.env` :
-
-```env
-GOOGLE_API_KEY=ta_cle_gemini
-
-PINECONE_API_KEY=ta_cle_pinecone
-PINECONE_INDEX=nom_de_ton_index
-```
-
-## Étape 5 — Lancer l'application
-
+### Development Mode
 ```bash
 npm run dev
 ```
+This starts both the server (port 3001) and client (port 5173) concurrently.
 
-- Serveur : http://localhost:3001
-- Interface : http://localhost:5173
+### Individual Services
+```bash
+# Server only
+npm run dev:server
 
-## Étape 6 — Utiliser
+# Client only  
+npm run dev:client
+```
 
-1. Ouvre http://localhost:5173
-2. **Upload** un PDF (il est découpé et stocké dans Pinecone)
-3. Pose une question → l'agent cherche les bons passages et répond avec Gemini
+## 📁 Project Structure
 
-## Comment ça marche (en 4 lignes)
+```
+agentic-personal-assistant/
+├── server/                 # Backend API server
+│   ├── index.js           # Express server and API routes
+│   ├── agent.js           # Agent logic and memory management
+│   ├── tools.js           # Knowledge base search tool
+│   ├── ingest.js          # PDF ingestion pipeline
+│   └── package.json       # Server dependencies
+├── client/                # Frontend React app
+│   ├── src/
+│   │   ├── App.jsx        # Main application component
+│   │   ├── App.css        # ChatGPT-like styling
+│   │   └── main.jsx       # React entry point
+│   └── package.json       # Client dependencies
+├── .env.example           # Environment variables template
+├── package.json           # Root package with scripts
+└── README.md              # This file
+```
 
-1. PDF → texte → morceaux (chunks)
-2. Chunks → embeddings → stockés dans Pinecone
-3. Question → on retrouve les chunks les plus proches
-4. Gemini lit ces chunks et génère la réponse
+## 🔄 How It Works
 
-## Dépannage rapide
+### Document Ingestion
+1. User uploads PDF via frontend
+2. Server receives file and extracts text using PDFLoader
+3. Text is split into chunks (1000 chars with 200 overlap)
+4. Chunks are converted to embeddings using Pinecone's model
+5. Embeddings are stored in Pinecone vector database
 
-| Problème | Solution |
-| --- | --- |
-| `Connection refused` | Le serveur n'est pas lancé (port 3001) |
-| Clé manquante | Vérifie `server/.env` |
-| Erreur Pinecone | Vérifie l'index et sa dimension (1024) |
-| Erreur d'installation | `npm install --legacy-peer-deps` |
+### Chat Flow
+1. User sends a message
+2. Agent receives message with conversation history
+3. Agent decides whether to search the knowledge base
+4. If needed, searches Pinecone for relevant document chunks
+5. Agent uses retrieved context to generate response
+6. Response is sent back to user and added to conversation history
 
-## Stack
+## 🔧 Key Components
 
-Node.js · Express · React/Vite · LangChain · **Gemini** · Pinecone · LangSmith
+### Agent (`server/agent.js`)
+- ReAct agent using LangChain's `createAgent`
+- MemorySaver for conversation persistence
+- Tool calling for knowledge base search
+
+### Search Tool (`server/tools.js`)
+- Pinecone vector store integration
+- Similarity search with top-k results
+- Lazy initialization for environment variables
+
+### Ingestion Pipeline (`server/ingest.js`)
+- PDF text extraction and chunking
+- Batch processing (96 chunks per API call)
+- Pinecone upsert operations
+
+### Frontend (`client/src/App.jsx`)
+- React state management for chat and upload
+- File upload with progress feedback
+- Real-time chat interface with auto-scroll
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+1. **Connection Refused Error**
+   - Ensure server is running on port 3001
+   - Check for port conflicts: `lsof -i :3001`
+
+2. **Environment Variables Missing**
+   - Verify `.env` file exists in server directory
+   - Check all required API keys are set
+
+3. **Pinecone API Errors**
+   - Verify Pinecone index exists
+   - Check API key permissions
+   - Ensure embedding model matches ingestion/retrieval
+
+4. **Dependency Installation Errors**
+   - Use `--legacy-peer-deps` flag for peer dependency conflicts
+   - Clear node_modules and reinstall if needed
+
+## 📚 Technologies Used
+
+- **Backend**: Node.js, Express.js, Multer
+- **Frontend**: React, Vite
+- **AI/ML**: LangChain, Google Gemini
+- **Vector DB**: Pinecone
+- **Observability**: LangSmith
+- **Development**: Concurrently, ESLint
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License.
