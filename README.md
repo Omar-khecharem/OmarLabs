@@ -4,6 +4,8 @@ Application RAG agentique permettant d'importer des fichiers PDF et de poser des
 
 Ce guide explique comment configurer les services, installer le projet, lancer l'application et vérifier son fonctionnement.
 
+> **Comprendre le fonctionnement de l'agent :** voir la fiche technique [`FICHE_AGENTIC_AI.md`](./FICHE_AGENTIC_AI.md) — architecture, boucle agentique et pourquoi ce n'est pas un simple RAG.
+
 ---
 
 ## 1. Prérequis
